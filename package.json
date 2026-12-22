@@ -1,0 +1,51 @@
+{
+  "name": "demo-crm",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "next dev -p 3200",
+    "build": "next build",
+    "start": "next start -p 3200",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > lib/types/database.ts",
+    "db:verify": "bash scripts/db/verify-local.sh",
+    "create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
+    "sipuni:mock": "tsx --env-file=.env.local scripts/sipuni-mock/server.ts",
+    "demo-seed": "tsx --env-file=.env.local scripts/demo-seed.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0",
+    "jssip": "3.13.9",
+    "libphonenumber-js": "^1.13.15",
+    "next": "16.4.6",
+    "pdfjs-dist": "6.4.299",
+    "pdfmake": "^0.3.14",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^24.19.2",
+    "@types/pdfmake": "^0.3.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "supabase": "^2.121.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

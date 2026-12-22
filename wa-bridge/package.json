@@ -1,0 +1,25 @@
+{
+  "name": "demo-wa-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WhatsApp для DEMO CRM: подключение по QR-коду (как WhatsApp Web), приём и отправка сообщений без посредников",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "jimp": "^1.6.0",
+    "pino": "^9.6.0",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "5.9.3"
+  }
+}

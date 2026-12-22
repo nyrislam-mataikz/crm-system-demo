@@ -1,0 +1,7 @@
+[Unit]
+Description=DEMO CRM: резервная копия базы и файлов
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/demo/bin/backup.sh

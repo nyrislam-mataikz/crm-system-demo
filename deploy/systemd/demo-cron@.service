@@ -1,0 +1,9 @@
+[Unit]
+Description=DEMO CRM: фоновая задача %i
+After=demo-crm.service
+
+[Service]
+Type=oneshot
+User=demo
+Group=demo
+ExecStart=/bin/sh /opt/demo/bin/cron.sh %i

@@ -1,0 +1,10 @@
+[Unit]
+Description=DEMO CRM: SIP-номера звонилки → шлюз Asterisk
+After=asterisk.service network-online.target
+# частые сохранения подряд не должны остановить службу (повтор — по таймеру)
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/demo/bin/softphone-apply.sh
+TimeoutStartSec=90

@@ -1,0 +1,24 @@
+[Unit]
+Description=DEMO CRM (Next.js)
+After=network-online.target docker.service nginx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=demo
+Group=demo
+WorkingDirectory=/opt/demo/app/.next/standalone
+EnvironmentFile=/etc/demo-crm/env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+# защита процесса
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/demo/app/.next/standalone/.next/cache
+MemoryMax=700M
+
+[Install]
+WantedBy=multi-user.target

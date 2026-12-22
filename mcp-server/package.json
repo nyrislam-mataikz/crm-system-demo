@@ -1,0 +1,24 @@
+{
+  "name": "demo-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Отчёты руководителей DEMO через ИИ (MCP): только чтение, без контактов клиентов",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "pg": "8.23.1",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/pg": "8.15.6",
+    "typescript": "5.9.3"
+  }
+}

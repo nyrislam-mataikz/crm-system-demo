@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+/* Тёмная тема включается атрибутом data-theme на <html>, который рендерит сервер из cookie. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Токены бренда DEMO (из CSS demo-crm.example) ── */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-sunken: #f5f5f2;
+  --bg-raised: #ffffff;
+  --bg-inverse: #0b0b0c;
+  --fg: #0a0a0b;
+  --fg-muted: #56565b;
+  --fg-subtle: #67676d;
+  --fg-inverse: #f0efec;
+  --rule: #e4e3df;
+  --rule-strong: #8b8b86;
+  --accent: #0f5eef;
+  --accent-hover: #0a48bd;
+  --accent-fg: #ffffff;
+  --accent-soft: #eaf0fe;
+  --focus: #0f5eef;
+  --wa: #25d366;
+  --wa-fg: #ffffff;
+  /* статусы — наши (на сайте их нет), контраст ≥ 4.5:1 на фоне */
+  --success: #127a49;
+  --success-soft: #e6f4ec;
+  --warning: #9a5b00;
+  --warning-soft: #fdf2e1;
+  --danger: #c4321f;
+  --danger-soft: #fdecea;
+  /* метки на карточках сделок: просрочено (сплошная заливка), задача не сегодня (пустой кружок), нет задач (точка), оплата */
+  --overdue: #c4321f;
+  --overdue-fg: #ffffff;
+  --task-ring: #6b7280;
+  --task-none-dot: #ea580c;
+  --pay-partial: #6d28d9;
+  --pay-partial-soft: #f1ebfe;
+  --pay-full: #127a49;
+  --pay-full-fg: #ffffff;
+  /* цвета этапов воронки: ключ хранится в БД (pipeline_stages.color_key) */
+  --stage-slate: #64748b;
+  --stage-blue: #0f5eef;
+  --stage-sky: #0284c7;
+  --stage-teal: #0f766e;
+  --stage-green: #15803d;
+  --stage-lime: #4d7c0f;
+  --stage-amber: #b45309;
+  --stage-orange: #c2410c;
+  --stage-red: #c4321f;
+  --stage-violet: #6d28d9;
+  /* графики: категориальная палитра (порядок фиксирован; проверена на различимость и при дальтонизме),
+     3-й и 4-й цвета на белом бледнее 3:1 — рядом с ними всегда подписи значений */
+  --chart-1: #0f5eef;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+}
+
+/* тёмная тема — только на экране: печать (бланк замера) всегда светлая */
+@media screen {
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0e10;
+  --bg-sunken: #16161a;
+  --bg-raised: #131316;
+  --bg-inverse: #f0efec;
+  --fg: #f0efec;
+  --fg-muted: #a2a2a8;
+  --fg-subtle: #85858d;
+  --fg-inverse: #0b0b0c;
+  --rule: #26262c;
+  --rule-strong: #67676f;
+  --accent: #4d86ff;
+  --accent-hover: #7aa4ff;
+  --accent-fg: #06122b;
+  --accent-soft: #131f38;
+  --focus: #7aa4ff;
+  --wa: #25d366;
+  --wa-fg: #06140b;
+  --success: #3ecf8e;
+  --success-soft: #0f2a1f;
+  --warning: #f2b44c;
+  --warning-soft: #2b2111;
+  --danger: #ff7a66;
+  --danger-soft: #331614;
+  --overdue: #c4321f;
+  --overdue-fg: #ffffff;
+  --task-ring: #9ca3af;
+  --task-none-dot: #fb923c;
+  --pay-partial: #c4b5fd;
+  --pay-partial-soft: #241a3d;
+  --pay-full: #13784a;
+  --pay-full-fg: #ffffff;
+  --stage-slate: #94a3b8;
+  --stage-blue: #4d86ff;
+  --stage-sky: #38bdf8;
+  --stage-teal: #2dd4bf;
+  --stage-green: #4ade80;
+  --stage-lime: #a3e635;
+  --stage-amber: #fbbf24;
+  --stage-orange: #fb923c;
+  --stage-red: #ff7a66;
+  --stage-violet: #a78bfa;
+  --chart-1: #4d86ff;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+}
+}
+
+@theme inline {
+  /* Убираем стандартную палитру Tailwind: в коде только смысловые цвета бренда. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-canvas: var(--bg);
+  --color-sunken: var(--bg-sunken);
+  --color-raised: var(--bg-raised);
+  --color-inverse: var(--bg-inverse);
+  --color-ink: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-ink-inverse: var(--fg-inverse);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-focus: var(--focus);
+  --color-wa: var(--wa);
+  --color-wa-fg: var(--wa-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-overdue: var(--overdue);
+  --color-overdue-fg: var(--overdue-fg);
+  --color-task-ring: var(--task-ring);
+  --color-task-none-dot: var(--task-none-dot);
+  --color-pay-partial: var(--pay-partial);
+  --color-pay-partial-soft: var(--pay-partial-soft);
+  --color-pay-full: var(--pay-full);
+  --color-pay-full-fg: var(--pay-full-fg);
+  --color-stage-slate: var(--stage-slate);
+  --color-stage-blue: var(--stage-blue);
+  --color-stage-sky: var(--stage-sky);
+  --color-stage-teal: var(--stage-teal);
+  --color-stage-green: var(--stage-green);
+  --color-stage-lime: var(--stage-lime);
+  --color-stage-amber: var(--stage-amber);
+  --color-stage-orange: var(--stage-orange);
+  --color-stage-red: var(--stage-red);
+  --color-stage-violet: var(--stage-violet);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-montserrat), var(--font-manrope), ui-sans-serif, sans-serif;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --tracking-tight: -0.015em;
+  --tracking-display: -0.025em;
+  --tracking-eyebrow: 0.14em;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* поля ввода не мельче 16px — иначе iOS увеличивает страницу при фокусе */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* печать — это бланк замера: лист A4 альбомный */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}

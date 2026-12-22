@@ -1,0 +1,9 @@
+[Unit]
+Description=DEMO CRM: резервная копия каждую ночь (03:00 Алматы)
+
+[Timer]
+OnCalendar=*-*-* 22:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

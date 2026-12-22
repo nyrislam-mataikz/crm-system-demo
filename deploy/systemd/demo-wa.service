@@ -1,0 +1,25 @@
+[Unit]
+Description=DEMO CRM: мост WhatsApp (wa-bridge, прямое подключение по QR-коду)
+After=network-online.target demo-crm.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=demo
+Group=demo
+WorkingDirectory=/opt/demo/app/wa-bridge
+EnvironmentFile=/etc/demo-crm/env
+Environment=WA_STATE_DIR=/var/lib/demo/wa
+ExecStart=/usr/bin/node src/index.ts
+Restart=always
+RestartSec=5
+# защита процесса: писать может только в свою папку состояния
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/demo/wa
+MemoryMax=500M
+
+[Install]
+WantedBy=multi-user.target

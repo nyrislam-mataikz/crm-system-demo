@@ -1,0 +1,10 @@
+[Unit]
+Description=DEMO CRM: SIP-номера звонилки — проверка раз в 3 минуты
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=3min
+Unit=demo-softphone.service
+
+[Install]
+WantedBy=timers.target

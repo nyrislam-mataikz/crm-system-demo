@@ -1,0 +1,9 @@
+[Unit]
+Description=DEMO CRM: следить за SIP-номерами звонилки
+
+[Path]
+PathChanged=/var/lib/demo/softphone/accounts.json
+Unit=demo-softphone.service
+
+[Install]
+WantedBy=paths.target

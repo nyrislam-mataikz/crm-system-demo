@@ -1,0 +1,39 @@
+# dependencies
+/node_modules
+/wa-bridge/node_modules
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+
+# env files: секреты только локально; пример с заглушками коммитим
+.env*
+!.env.example
+
+# supabase local
+/supabase/.branches
+/supabase/.temp
+
+# выгрузки amoCRM содержат персональные данные — в репозиторий никогда
+/scripts/amo-import/.data/
+/scripts/amo-import/mapping.json
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

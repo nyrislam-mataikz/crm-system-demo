@@ -1,0 +1,11 @@
+[Unit]
+Description=DEMO CRM: %i раз в 5 минут
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+RandomizedDelaySec=20s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
