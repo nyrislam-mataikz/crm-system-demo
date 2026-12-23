@@ -24,6 +24,7 @@ const PUBLIC_ROUTES = new Set(["app/api/health/route.ts"]);
 const RAW_ACTIONS = new Set([
   "loginAction",
   "demoLoginAction", // DEMO CRM: вход выбранным сотрудником, только при DEMO_OPEN_LOGIN=on
+  "demoAccessAction", // DEMO CRM: общий код доступа к демо (лимит неудач по IP)
   "logoutAction",
   "startTotpEnrollAction",
   "confirmTotpEnrollAction",

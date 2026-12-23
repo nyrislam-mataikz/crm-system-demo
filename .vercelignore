@@ -1,0 +1,10 @@
+# что не отправляем на Vercel при выкладке из папки
+.env*
+!.env.example
+.vercel
+.next
+node_modules
+wa-bridge/node_modules
+mcp-server
+coverage
+*.tsbuildinfo

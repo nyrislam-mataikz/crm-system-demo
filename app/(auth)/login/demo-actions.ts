@@ -6,8 +6,10 @@ import { homeFor } from "@/lib/domain/policy";
 import { safeNext } from "@/lib/domain/safe-redirect";
 import { auditEvent } from "@/lib/server/audit";
 import { hasVerifiedTotp } from "@/lib/server/auth";
-import { autoVerifyAdminTotp, demoOpenLogin } from "@/lib/server/demo-login";
+import { lockMessage } from "@/lib/domain/lockout";
+import { autoVerifyAdminTotp, demoOpenLogin, grantDemoAccess, hasDemoAccess, isDemoAccessCode } from "@/lib/server/demo-login";
 import { errorFields, log } from "@/lib/server/log";
+import { clearLoginFailures, lockedUntil, recordLoginFailure, rlKey } from "@/lib/server/rate-limit";
 import { getClientIp, getRequestId, getUserAgent } from "@/lib/server/request";
 import { createAdminClient } from "@/lib/server/supabase/admin";
 import { createUserClient } from "@/lib/server/supabase/user";
@@ -23,6 +25,8 @@ const inputSchema = z.strictObject({ userId: z.uuid(), next: z.string().max(300)
  */
 export async function demoLoginAction(_prev: DemoLoginState, formData: FormData): Promise<DemoLoginState> {
   if (!demoOpenLogin()) return { error: "Быстрый вход выключен." };
+  // общий код доступа проверяется и здесь: действие можно вызвать и в обход страницы
+  if (!(await hasDemoAccess())) return { error: "Сначала введите код доступа к демо." };
   const requestId = await getRequestId();
   const parsed = inputSchema.safeParse({ userId: formData.get("userId"), next: formData.get("next") || undefined });
   if (!parsed.success) return { error: "Выберите сотрудника." };
@@ -71,4 +75,33 @@ export async function demoLoginAction(_prev: DemoLoginState, formData: FormData)
     return { error: "Вход временно недоступен. Попробуйте ещё раз." };
   }
   redirect(destination);
+}
+
+const codeSchema = z.strictObject({ code: z.string().min(1).max(64), next: z.string().max(300).optional() });
+// неверные коды — ступенчатая пауза по IP, как у обычного входа (после каждых 10 неудач)
+const CODE_STEP = 10;
+
+/** Общий код доступа к демо (DEMO_ACCESS_CODE): верный — cookie на 30 дней и список сотрудников. */
+export async function demoAccessAction(_prev: DemoLoginState, formData: FormData): Promise<DemoLoginState> {
+  if (!demoOpenLogin()) return { error: "Быстрый вход выключен." };
+  const requestId = await getRequestId();
+  const parsed = codeSchema.safeParse({ code: formData.get("code"), next: formData.get("next") || undefined });
+  if (!parsed.success) return { error: "Введите код доступа." };
+  const ip = await getClientIp();
+  const key = rlKey("demo_code_ip", ip ?? "unknown");
+  try {
+    const until = await lockedUntil(key, requestId);
+    if (until) return { error: lockMessage(until) };
+    if (!isDemoAccessCode(parsed.data.code)) {
+      const lock = await recordLoginFailure(key, CODE_STEP, requestId);
+      await auditEvent({ action: "auth.login_failed", actorId: null, actorKind: "system", meta: { reason: "demo_code" }, ip, userAgent: await getUserAgent(), requestId });
+      return { error: lock ? `Код не подошёл. ${lockMessage(lock)}` : "Код не подошёл." };
+    }
+    await clearLoginFailures(key, requestId);
+    await grantDemoAccess();
+  } catch (err) {
+    log.error("demo_access_failed", { request_id: requestId, ...errorFields(err) });
+    return { error: "Вход временно недоступен. Попробуйте позже." };
+  }
+  redirect(parsed.data.next ? `/login?next=${encodeURIComponent(parsed.data.next)}` : "/login");
 }

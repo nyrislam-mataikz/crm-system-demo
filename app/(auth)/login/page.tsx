@@ -5,11 +5,11 @@ import { Logo } from "@/components/ui/logo";
 import { homeFor } from "@/lib/domain/policy";
 import { safeNext } from "@/lib/domain/safe-redirect";
 import { getSessionUser } from "@/lib/server/auth";
-import { demoOpenLogin } from "@/lib/server/demo-login";
+import { demoOpenLogin, hasDemoAccess } from "@/lib/server/demo-login";
 import { isErpRequest } from "@/lib/server/erp-host";
 import { getRequestId } from "@/lib/server/request";
 import { createAdminClient } from "@/lib/server/supabase/admin";
-import { DemoLogin, type DemoStaff } from "./demo-login";
+import { DemoAccessForm, DemoLogin, type DemoStaff } from "./demo-login";
 import { LoginForm } from "./login-form";
 
 const staffSchema = z.array(
@@ -45,6 +45,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = safeNext(typeof raw === "string" ? raw : undefined, "");
   const erp = await isErpRequest();
   const demo = demoOpenLogin();
+  // в интернете демо закрыто общим кодом: без него не показываем даже список сотрудников
+  const demoAccess = demo && (await hasDemoAccess());
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-sunken px-4 py-10">
@@ -54,7 +56,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="mt-2 text-sm text-muted">{erp ? "Финансы, планы и KPI, зарплата, цех" : "Заявки, сделки и замеры"}</p>
         </div>
         <div className="rounded-lg border border-rule bg-raised p-6 shadow-sm sm:p-8">
-          {demo ? <DemoLogin staff={await demoStaff()} next={next || undefined} /> : <LoginForm next={next || undefined} />}
+          {!demo ? (
+            <LoginForm next={next || undefined} />
+          ) : demoAccess ? (
+            <DemoLogin staff={await demoStaff()} next={next || undefined} />
+          ) : (
+            <DemoAccessForm next={next || undefined} />
+          )}
         </div>
         <p className="mt-6 text-center text-xs text-subtle">
           {demo ? "Демо-версия: все люди, телефоны, адреса и суммы вымышлены." : "Нет доступа или забыли пароль — обратитесь к руководителю."}

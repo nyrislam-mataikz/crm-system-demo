@@ -5,7 +5,8 @@
  * 2) запускает scripts/demo/seed.sql: клиенты, сделки за последние ~4 месяца, оплаты, замеры, цех, звонки, переписка WhatsApp,
  *    задачи, уведомления, чат команды, ERP (планы, оклады, авансы, расходы, станки, закрытые месяцы);
  * 3) подключает руководителю код входа и пишет ключ в .env.local (DEMO_ADMIN_TOTP_SECRET) — код подставляет сервер.
- * Только для локальной демо-базы (Supabase на порту 56321) и только в пустую базу.
+ * Только в пустую базу. По умолчанию — только локальная демо-база (Supabase на порту 56321); облачная (Supabase Cloud,
+ * демо на Vercel) — явно: DEMO_SEED_REMOTE=yes, DEMO_DB_URL — прямое подключение к базе, DEMO_ENV_FILE — куда записать ключ кода.
  * Пересоздать с нуля: npx supabase db reset && npm run demo-seed
  * Данные написаны «на 21.12.2026»; при запуске в другой день все даты сдвигаются к сегодняшнему
  * (дни — на целые недели, чтобы не съехали выходные; месяцы планов и зарплат — на целые месяцы).
@@ -24,8 +25,15 @@ function fail(msg: string): never {
   console.error(msg);
   process.exit(1);
 }
-if (url !== "http://127.0.0.1:56321") fail("demo-seed работает только с локальной демо-базой: SUPABASE_URL=http://127.0.0.1:56321 в .env.local");
-if (!/^postgresql:\/\/postgres:postgres@127\.0\.0\.1:56322\/postgres$/.test(dbUrl)) fail("DEMO_DB_URL должен указывать на локальную демо-базу (порт 56322)");
+const remote = process.env.DEMO_SEED_REMOTE === "yes";
+const envFile = process.env.DEMO_ENV_FILE ?? ".env.local";
+if (remote) {
+  if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)) fail("DEMO_SEED_REMOTE: SUPABASE_URL должен быть адресом проекта https://<id>.supabase.co");
+  if (!/^postgres(ql)?:\/\/\S+$/.test(dbUrl)) fail("DEMO_SEED_REMOTE: DEMO_DB_URL — строка подключения к облачной базе");
+} else {
+  if (url !== "http://127.0.0.1:56321") fail("demo-seed работает с локальной демо-базой: SUPABASE_URL=http://127.0.0.1:56321 в .env.local");
+  if (!/^postgresql:\/\/postgres:postgres@127\.0\.0\.1:56322\/postgres$/.test(dbUrl)) fail("DEMO_DB_URL должен указывать на локальную демо-базу (порт 56322)");
+}
 if (!key || !publishableKey) fail("Нужны SUPABASE_SECRET_KEY и SUPABASE_PUBLISHABLE_KEY в .env.local (npx supabase status)");
 
 type Staff = {
@@ -72,9 +80,9 @@ const shiftSql = (sql: string) => sql.replace(/'(\d{4}-\d{2}-\d{2})( [^']*)?'/g,
 
 const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-/** Записать (или заменить) строку NAME=value в .env.local; права файла сохраняются. */
+/** Записать (или заменить) строку NAME=value в DEMO_ENV_FILE (по умолчанию .env.local); права файла сохраняются. */
 function setEnvLocal(name: string, value: string) {
-  const path = ".env.local";
+  const path = envFile;
   const lines = readFileSync(path, "utf8").split("\n").filter((l) => !l.startsWith(`${name}=`));
   while (lines.length && lines[lines.length - 1] === "") lines.pop();
   writeFileSync(path, `${lines.join("\n")}\n${name}=${value}\n`);
@@ -145,6 +153,10 @@ async function main() {
 
   await connectAdminCode(adminId, "admin@demo.local");
 
+  if (remote) {
+    console.log(`\nГотово. Ключ кода руководителя записан в ${envFile} (DEMO_ADMIN_TOTP_SECRET) — перенесите его в переменные окружения хостинга.`);
+    return;
+  }
   console.log("\nГотово. Вход в DEMO CRM: http://localhost:3200 — выберите сотрудника, пароль и код с телефона не нужны.");
   if (process.env.DEMO_OPEN_LOGIN !== "on") console.log("Внимание: в .env.local нет DEMO_OPEN_LOGIN=on — будет обычный вход по паролю.");
   console.log("Если сервер (npm run dev) уже запущен — перезапустите его: ключ входа руководителя обновился в .env.local.");

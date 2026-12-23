@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { demoLoginAction, type DemoLoginState } from "./demo-actions";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
+import { demoAccessAction, demoLoginAction, type DemoLoginState } from "./demo-actions";
 
 export type DemoStaff = { id: string; name: string; group: string; hint: string };
 
@@ -42,6 +44,28 @@ export function DemoLogin({ staff, next }: { staff: DemoStaff[]; next?: string }
           </div>
         ))}
       </div>
+    </form>
+  );
+}
+
+/** DEMO CRM: общий код доступа — его присылают вместе со ссылкой на демо. */
+export function DemoAccessForm({ next }: { next?: string }) {
+  const [state, action, pending] = useActionState<DemoLoginState, FormData>(demoAccessAction, {});
+  return (
+    <form action={action} noValidate>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
+      <p className="mb-5 text-sm text-muted">Это демо-версия. Введите код доступа, который вам прислали вместе со ссылкой.</p>
+      <Field label="Код доступа" htmlFor="code">
+        <Input id="code" name="code" autoComplete="off" autoCapitalize="characters" spellCheck={false} required autoFocus maxLength={64} />
+      </Field>
+      {state.error ? (
+        <p className="mb-4 rounded-sm bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      <Button type="submit" className="w-full" loading={pending}>
+        Продолжить
+      </Button>
     </form>
   );
 }
